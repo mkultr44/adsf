@@ -1,0 +1,58 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id               String    @id @default(uuid())
+  username         String    @unique
+  passwordHash     String?
+  mustChangePassword Boolean @default(true)
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+  devices          Device[]
+}
+
+model Device {
+  id                 String   @id @default(uuid())
+  userId             String
+  user               User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  credentialID       String   @unique
+  credentialPublicKey Bytes
+  counter            Int
+  credentialDeviceType String
+  credentialBackedUp   Boolean
+  transports         String?
+  createdAt          DateTime @default(now())
+}
+
+model ApiKey {
+  id        String   @id @default(uuid())
+  key       String   @unique
+  name      String
+  lastUsed  DateTime?
+  createdAt DateTime @default(now())
+  isActive  Boolean  @default(true)
+}
+
+model Employee {
+  id        String     @id @default(uuid())
+  name      String
+  cardId    String?    @unique
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  timeLogs  TimeLog[]
+}
+
+model TimeLog {
+  id         String   @id @default(uuid())
+  employeeId String
+  employee   Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  type       String   // "start" or "end"
+  timestamp  DateTime
+  createdAt  DateTime @default(now())
+}
